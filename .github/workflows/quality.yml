@@ -1,0 +1,19 @@
+name: quality
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev]"
+      - run: ruff check src examples
+      - run: ruff format --check src examples
+      - run: python examples/generate_sample_data.py
+      - run: prophet-kpi-forecast examples/sample_kpis.csv output/forecast.csv --config examples/config.json
