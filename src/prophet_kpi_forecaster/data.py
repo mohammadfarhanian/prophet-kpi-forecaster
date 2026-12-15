@@ -101,6 +101,14 @@ def _regularize_series(
         end=indexed.index.max(),
         freq=config.frequency,
     )
+    off_grid = indexed.index.difference(full_index)
+    if len(off_grid):
+        examples = ", ".join(str(ts) for ts in off_grid[:3])
+        raise ValueError(
+            f"Series {metadata} contains {len(off_grid)} off-grid timestamp(s) "
+            f"for frequency {config.frequency!r}: {examples}. "
+            "Align or explicitly aggregate observations before forecasting."
+        )
     indexed = indexed.reindex(full_index)
 
     if config.fill_method == "interpolate":

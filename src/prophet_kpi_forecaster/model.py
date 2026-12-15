@@ -34,7 +34,10 @@ def forecast_series(
         freq=config.frequency,
         include_history=False,
     )
-    forecast = model.predict(future)[["ds", "yhat_lower", "yhat", "yhat_upper"]]
+    prediction = model.predict(future)
+    if config.uncertainty_samples == 0:
+        prediction = prediction.assign(yhat_lower=float("nan"), yhat_upper=float("nan"))
+    forecast = prediction[["ds", "yhat_lower", "yhat", "yhat_upper"]].copy()
     forecast = forecast.rename(
         columns={
             "ds": timestamp,

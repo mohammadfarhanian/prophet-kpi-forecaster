@@ -100,6 +100,14 @@ south,request_count,2026-01-01 00:00:00,91.7
 }
 ```
 
+When `uncertainty_samples` is `0`, point forecasts are returned with missing
+`lower` and `upper` values (empty CSV fields or null Parquet values). No
+uncertainty interval is calculated in this mode.
+
+Each series must lie on its configured timestamp grid, anchored at its first
+normalized timestamp. Off-grid observations are rejected instead of silently
+removed; upstream aggregation must use an explicit KPI-appropriate policy.
+
 `workers: 0` uses the available CPU count. Set it to `1` when debugging.
 
 The supported fill methods are:
