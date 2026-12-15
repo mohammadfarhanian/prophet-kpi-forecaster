@@ -141,3 +141,47 @@ The supported fill methods are:
 Prophet uncertainty intervals describe model uncertainty under Prophet's assumptions; they are not guaranteed coverage. For production use, interval quality should be checked through rolling backtests on representative series.
 
 Before publishing code extracted from a workplace project, confirm that the repository contains no confidential data and that you have permission to share the implementation.
+
+## Historical evaluation
+
+Use an expanding-window rolling-origin backtest instead of a random split:
+
+```bash
+python scripts/run_backtest.py examples/sample_kpis.csv output/backtest \
+    --config examples/config.json --initial-history 336 --step 24 \
+    --comparable-units
+```
+
+The initial history and step are counts of scheduled timestamps at the configured
+frequency; the forecast horizon comes from the existing forecast configuration.
+The original hourly example yields 14 daily origins per series. Use `--max-folds`
+for a reduced smoke test. The evaluator is sequential across folds and currently
+supports positive fixed-duration frequencies (not calendar offsets such as
+month starts); the forecasting CLI retains its existing frequency support.
+
+Timestamp normalization and duplicate aggregation are local to each observation
+time. Training is split before filling gaps, including elapsed gaps through the
+origin. No evaluation labels are imputed. Forecasts are aligned to the scheduled
+target timestamps, including when `drop` leaves the model history ending before
+the origin. Insufficient histories are reported in `folds.csv`; invalid input and
+unexpected model errors fail the run. Baselines use the last observed value and,
+where the frequency divides the seasonal duration exactly, the preceding daily
+and weekly patterns. Long horizons repeat the historical pattern. Missing
+seasonal history is not fabricated; all methods are scored on the same common
+observed targets, with exclusions visible in the fold and prediction files.
+All methods respect the configured output bounds.
+
+`predictions.csv` includes scheduled targets, observed actuals, predictions and a
+common-scoring flag. `metrics.json` contains MAE, RMSE, signed bias (prediction
+minus actual), MASE, relative MAE improvement, and interval coverage/width.
+MASE uses only finite training pairs at the daily lag where supported (otherwise
+lag 1), or `--mase-lag`; a zero or unavailable denominator yields missing MASE.
+Coverage measures the fraction of scored targets inside Prophet's returned
+interval, not a guarantee of future coverage. Disabled uncertainty produces no
+interval metrics. Pooled metrics weight forecast-target pairs; equal-series
+metrics average series metrics. For overlapping horizons, a target predicted at
+multiple origins counts once per forecast. Raw-unit aggregate errors and interval
+width are suppressed unless `--comparable-units` is explicitly supplied. The
+example uses the same KPI units for both series. These synthetic evaluations do
+not establish performance on real operational data. Interval sampling remains
+stochastic until a reproducibility policy is verified.

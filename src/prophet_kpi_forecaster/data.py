@@ -37,7 +37,8 @@ def load_data(path: str | Path) -> pd.DataFrame:
     raise ValueError("Input must be a CSV or Parquet file")
 
 
-def prepare_data(frame: pd.DataFrame, config: ForecastConfig) -> pd.DataFrame:
+def normalize_observations(frame: pd.DataFrame, config: ForecastConfig) -> pd.DataFrame:
+    """Normalize and aggregate by timestamp without imputing observations."""
     if not frame.columns.is_unique:
         raise ValueError("Input contains duplicate column names")
     if frame.empty:
@@ -78,6 +79,14 @@ def prepare_data(frame: pd.DataFrame, config: ForecastConfig) -> pd.DataFrame:
         .sort_values(group_columns)
     )
 
+    data[config.value_column] = data[config.value_column].replace(
+        [np.inf, -np.inf], np.nan
+    )
+    return data
+
+
+def prepare_data(frame: pd.DataFrame, config: ForecastConfig) -> pd.DataFrame:
+    data = normalize_observations(frame, config)
     prepared = []
     grouper = (
         config.series_columns[0]
