@@ -1,0 +1,270 @@
+{
+  "reference_method": "weekly_naive",
+  "mase_lag": 24,
+  "nominal_coverage": 0.95,
+  "comparable_units": true,
+  "folds_total": 28,
+  "folds_scored": 28,
+  "scheduled_targets": 672,
+  "observed_targets": 672,
+  "common_scored_targets": 672,
+  "per_series": [
+    {
+      "series": "{\"metric\": \"request_count\", \"region\": \"north\"}",
+      "method": "prophet",
+      "n": 336,
+      "mae": 3.407759836894914,
+      "rmse": 4.2446906811614005,
+      "bias": -0.09964577148124787,
+      "mase": 0.5841714933743075,
+      "mase_n": 336,
+      "interval_n": 336,
+      "covered": 307,
+      "coverage": 0.9136904761904762,
+      "interval_width": 15.2923189341305,
+      "mae_improvement_pct": 25.461076921289283
+    },
+    {
+      "series": "{\"metric\": \"request_count\", \"region\": \"north\"}",
+      "method": "last_value",
+      "n": 336,
+      "mae": 12.85702380952381,
+      "rmse": 15.592355136106804,
+      "bias": -5.166785714285716,
+      "mase": 2.2026229859532176,
+      "mase_n": 336,
+      "interval_n": 0,
+      "covered": 0,
+      "coverage": null,
+      "interval_width": null,
+      "mae_improvement_pct": -181.22542509699764
+    },
+    {
+      "series": "{\"metric\": \"request_count\", \"region\": \"north\"}",
+      "method": "daily_naive",
+      "n": 336,
+      "mae": 5.844374999999999,
+      "rmse": 7.197768648123165,
+      "bias": -0.11264880952380964,
+      "mase": 1.0023874910135608,
+      "mase_n": 336,
+      "interval_n": 0,
+      "covered": 0,
+      "coverage": null,
+      "interval_width": null,
+      "mae_improvement_pct": -27.835715959690635
+    },
+    {
+      "series": "{\"metric\": \"request_count\", \"region\": \"north\"}",
+      "method": "weekly_naive",
+      "n": 336,
+      "mae": 4.571785714285714,
+      "rmse": 5.65820585100798,
+      "bias": -0.02672619047619091,
+      "mase": 0.7834170352047471,
+      "mase_n": 336,
+      "interval_n": 0,
+      "covered": 0,
+      "coverage": null,
+      "interval_width": null,
+      "mae_improvement_pct": 0.0
+    },
+    {
+      "series": "{\"metric\": \"request_count\", \"region\": \"south\"}",
+      "method": "prophet",
+      "n": 336,
+      "mae": 3.756710767661055,
+      "rmse": 4.640144330680748,
+      "bias": -0.16888718677569253,
+      "mase": 0.6218717314480082,
+      "mase_n": 336,
+      "interval_n": 336,
+      "covered": 305,
+      "coverage": 0.9077380952380952,
+      "interval_width": 16.134963881179424,
+      "mae_improvement_pct": 17.960287150305486
+    },
+    {
+      "series": "{\"metric\": \"request_count\", \"region\": \"south\"}",
+      "method": "last_value",
+      "n": 336,
+      "mae": 13.16982142857143,
+      "rmse": 15.692613594572812,
+      "bias": -5.245357142857144,
+      "mase": 2.178343976885329,
+      "mase_n": 336,
+      "interval_n": 0,
+      "covered": 0,
+      "coverage": null,
+      "interval_width": null,
+      "mae_improvement_pct": -187.60488499210322
+    },
+    {
+      "series": "{\"metric\": \"request_count\", \"region\": \"south\"}",
+      "method": "daily_naive",
+      "n": 336,
+      "mae": 6.270922619047618,
+      "rmse": 7.6621515884433995,
+      "bias": -0.000684523809523906,
+      "mase": 1.0387428477140968,
+      "mase_n": 336,
+      "interval_n": 0,
+      "covered": 0,
+      "coverage": null,
+      "interval_width": null,
+      "mae_improvement_pct": -36.94551504949338
+    },
+    {
+      "series": "{\"metric\": \"request_count\", \"region\": \"south\"}",
+      "method": "weekly_naive",
+      "n": 336,
+      "mae": 4.579136904761904,
+      "rmse": 5.683914987342205,
+      "bias": 0.0900892857142855,
+      "mase": 0.7574202197507822,
+      "mase_n": 336,
+      "interval_n": 0,
+      "covered": 0,
+      "coverage": null,
+      "interval_width": null,
+      "mae_improvement_pct": 0.0
+    }
+  ],
+  "aggregate": [
+    {
+      "method": "prophet",
+      "series_scored": 2,
+      "pooled": {
+        "n": 672,
+        "mae": 3.5822353022779847,
+        "rmse": 4.446815624032951,
+        "bias": -0.1342664791284702,
+        "mase": 0.6030216124111578,
+        "mase_n": 672,
+        "interval_n": 672,
+        "covered": 612,
+        "coverage": 0.9107142857142857,
+        "interval_width": 15.713641407654961,
+        "mae_improvement_pct": 21.707669239349208
+      },
+      "equal_series": {
+        "mae": 3.5822353022779847,
+        "rmse": 4.442417505921075,
+        "bias": -0.1342664791284702,
+        "mase": 0.6030216124111578,
+        "coverage": 0.9107142857142857,
+        "interval_width": 15.713641407654961,
+        "mae_improvement_pct": 21.707669239349208
+      }
+    },
+    {
+      "method": "last_value",
+      "series_scored": 2,
+      "pooled": {
+        "n": 672,
+        "mae": 13.01342261904762,
+        "rmse": 15.642564689318814,
+        "bias": -5.20607142857143,
+        "mase": 2.1904834814192733,
+        "mase_n": 672,
+        "interval_n": 0,
+        "covered": 0,
+        "coverage": null,
+        "interval_width": null,
+        "mae_improvement_pct": -184.41771744327113
+      },
+      "equal_series": {
+        "mae": 13.01342261904762,
+        "rmse": 15.642484365339808,
+        "bias": -5.2060714285714305,
+        "mase": 2.1904834814192733,
+        "coverage": null,
+        "interval_width": null,
+        "mae_improvement_pct": -184.41771744327113
+      }
+    },
+    {
+      "method": "daily_naive",
+      "series_scored": 2,
+      "pooled": {
+        "n": 672,
+        "mae": 6.057648809523809,
+        "rmse": 7.433587306146021,
+        "bias": -0.05666666666666677,
+        "mase": 1.0205651693638287,
+        "mase_n": 672,
+        "interval_n": 0,
+        "covered": 0,
+        "coverage": null,
+        "interval_width": null,
+        "mae_improvement_pct": -32.39427458199311
+      },
+      "equal_series": {
+        "mae": 6.057648809523808,
+        "rmse": 7.429960118283282,
+        "bias": -0.056666666666666775,
+        "mase": 1.0205651693638287,
+        "coverage": null,
+        "interval_width": null,
+        "mae_improvement_pct": -32.39427458199309
+      }
+    },
+    {
+      "method": "weekly_naive",
+      "series_scored": 2,
+      "pooled": {
+        "n": 672,
+        "mae": 4.575461309523809,
+        "rmse": 5.671074987853462,
+        "bias": 0.03168154761904729,
+        "mase": 0.7704186274777647,
+        "mase_n": 672,
+        "interval_n": 0,
+        "covered": 0,
+        "coverage": null,
+        "interval_width": null,
+        "mae_improvement_pct": 0.0
+      },
+      "equal_series": {
+        "mae": 4.575461309523809,
+        "rmse": 5.671060419175093,
+        "bias": 0.03168154761904729,
+        "mase": 0.7704186274777647,
+        "coverage": null,
+        "interval_width": null,
+        "mae_improvement_pct": 0.0
+      }
+    }
+  ],
+  "configuration": {
+    "timestamp_column": "timestamp",
+    "value_column": "value",
+    "series_columns": [
+      "region",
+      "metric"
+    ],
+    "frequency": "1h",
+    "horizon": 24,
+    "interval_width": 0.95,
+    "uncertainty_samples": 500,
+    "random_seed": 42,
+    "minimum_history": 168,
+    "minimum_observed_history": 2,
+    "minimum_coverage": 0.0,
+    "workers": 2,
+    "lower_bound": 0.0,
+    "upper_bound": null,
+    "fill_method": "interpolate",
+    "weekly_seasonality": {
+      "enabled": true,
+      "fourier_order": 3,
+      "prior_scale": 0.01
+    }
+  },
+  "evaluation": {
+    "initial_history": 336,
+    "step": 24,
+    "max_folds": null,
+    "mase_lag": null
+  }
+}

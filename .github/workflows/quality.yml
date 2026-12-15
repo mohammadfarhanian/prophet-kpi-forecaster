@@ -36,3 +36,5 @@ jobs:
         run: |
           uv run --no-sync prophet-kpi-forecast examples/sample_kpis.csv output/forecast.csv --config examples/config.json
           uv run --no-sync python scripts/run_backtest.py examples/sample_kpis.csv output/backtest_smoke --config examples/config.json --max-folds 1 --seed 42 --comparable-units
+      - name: Verify archived synthetic evidence
+        run: uv run --no-sync python -m scripts.verify_evidence
