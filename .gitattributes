@@ -1,0 +1,5 @@
+# Preserve exact bytes used by evidence checksums.
+reports/** -text
+examples/sample_kpis.csv -text
+examples/config.json -text
+uv.lock -text

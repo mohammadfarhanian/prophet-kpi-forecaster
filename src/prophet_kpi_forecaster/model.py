@@ -1,7 +1,38 @@
+import hashlib
+import json
+from contextlib import contextmanager
+
+import numpy as np
 import pandas as pd
 from prophet import Prophet
 
 from .config import ForecastConfig
+
+
+def _derived_seed(series: pd.DataFrame, config: ForecastConfig, purpose: str) -> int:
+    """Stable nonzero seed for one series, training endpoint and purpose."""
+    identity = [str(series.iloc[0][column]) for column in config.series_columns]
+    payload = json.dumps(
+        [
+            config.random_seed,
+            identity,
+            str(series[config.timestamp_column].max()),
+            purpose,
+        ],
+        ensure_ascii=False,
+    ).encode("utf-8")
+    return int.from_bytes(hashlib.sha256(payload).digest()[:8], "big") % (2**31 - 1) + 1
+
+
+@contextmanager
+def _numpy_seed(seed: int):
+    """Restore the legacy global NumPy RNG even if prediction fails."""
+    state = np.random.get_state()
+    try:
+        np.random.seed(seed)
+        yield
+    finally:
+        np.random.set_state(state)
 
 
 def forecast_series(
@@ -28,13 +59,24 @@ def forecast_series(
             prior_scale=weekly.prior_scale,
         )
 
-    model.fit(history)
+    if config.random_seed is None:
+        model.fit(history)
+    else:
+        with _numpy_seed(_derived_seed(series, config, "fit")):
+            model.fit(history, seed=_derived_seed(series, config, "stan"))
     future = model.make_future_dataframe(
         periods=config.horizon,
         freq=config.frequency,
         include_history=False,
     )
-    forecast = model.predict(future)[["ds", "yhat_lower", "yhat", "yhat_upper"]]
+    if config.random_seed is None:
+        prediction = model.predict(future)
+    else:
+        with _numpy_seed(_derived_seed(series, config, "predict")):
+            prediction = model.predict(future)
+    if config.uncertainty_samples == 0:
+        prediction = prediction.assign(yhat_lower=float("nan"), yhat_upper=float("nan"))
+    forecast = prediction[["ds", "yhat_lower", "yhat", "yhat_upper"]].copy()
     forecast = forecast.rename(
         columns={
             "ds": timestamp,
