@@ -37,7 +37,7 @@ def seasonal_lags(frequency: str) -> dict[str, int]:
         raise ValueError("Backtesting requires a positive fixed-duration frequency")
     lags = {}
     for name, days in (("daily_naive", 1), ("weekly_naive", 7)):
-        period = pd.Timedelta(days=days).value
+        period = days * 86_400 * 1_000_000_000  # nanoseconds in fixed UTC days
         if period % offset.nanos == 0:
             lags[name] = period // offset.nanos
     return lags

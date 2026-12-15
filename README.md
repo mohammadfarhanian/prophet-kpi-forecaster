@@ -200,3 +200,21 @@ The predefined evaluation uses 21 days of initial history, 24-hour horizons,
 24-hour steps and forecast seed 42. Do not tune against this scenario and then
 claim it is an independent test. Common-target exclusions are explicitly
 reported; results do not measure performance on missing ground truth.
+
+## Locked development environment and batch execution
+
+Python 3.12 is the reference interpreter. The package retains its declared
+Python 3.10–3.12 range; the reference environment and CI exercise Python 3.12.
+Install the committed lockfile with `uv sync --locked --extra dev --extra parquet`.
+Run `uv run --no-sync python -m pytest` and `uv run --no-sync ruff check src tests examples scripts`.
+
+Parallel workers use the explicit `spawn` start method to avoid inheriting
+multithreaded parent state through `fork`. Spawn has startup overhead; use one
+worker for interactive notebooks or small workloads where appropriate. Call the
+parallel pipeline under an `if __name__ == "__main__":` guard in Python scripts.
+Model or worker failures fail the batch with group-index context and preserve the
+underlying exception chain; no partial forecast is written after a model failure.
+Insufficient history is handled by the existing preparation diagnostics. CI runs
+real Prophet and Parquet integration checks plus a reduced backtest, not the full
+published benchmark. Upstream Prophet/NumPy deprecation warnings are retained
+for visibility rather than globally suppressed.

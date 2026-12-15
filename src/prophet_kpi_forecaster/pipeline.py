@@ -1,4 +1,5 @@
 import logging
+import multiprocessing as mp
 import os
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
@@ -29,7 +30,10 @@ def run_forecast(
     )
 
     if worker_count == 1:
-        forecasts = [forecast_series(group, config.model_dump()) for group in groups]
+        forecasts = [
+            _forecast_one(group, config.model_dump(), index)
+            for index, group in enumerate(groups)
+        ]
     else:
         forecasts = _forecast_in_parallel(groups, config, worker_count)
 
@@ -57,6 +61,14 @@ def _worker_count(requested: int, number_of_series: int) -> int:
     return max(1, min(workers, number_of_series))
 
 
+def _forecast_one(group: pd.DataFrame, config_data: dict, index: int) -> pd.DataFrame:
+    """Keep the batch fail-fast and attach a stable group index to model errors."""
+    try:
+        return forecast_series(group, config_data)
+    except Exception as exc:
+        raise RuntimeError(f"Forecast failed for series index {index}") from exc
+
+
 def _forecast_in_parallel(
     groups: list[pd.DataFrame],
     config: ForecastConfig,
@@ -65,15 +77,23 @@ def _forecast_in_parallel(
     forecasts = []
     config_data = config.model_dump()
 
-    with ProcessPoolExecutor(max_workers=worker_count) as executor:
+    with ProcessPoolExecutor(
+        max_workers=worker_count, mp_context=mp.get_context("spawn")
+    ) as executor:
         futures = {
-            executor.submit(forecast_series, group, config_data): index
+            executor.submit(_forecast_one, group, config_data, index): index
             for index, group in enumerate(groups)
         }
         ordered_results = {}
         for future in as_completed(futures):
             index = futures[future]
-            ordered_results[index] = future.result()
+            try:
+                ordered_results[index] = future.result()
+            except Exception as exc:
+                # Also covers a worker process or serialization failure.
+                raise RuntimeError(
+                    f"Parallel forecast failed for series index {index}"
+                ) from exc
 
     for index in range(len(groups)):
         forecasts.append(ordered_results[index])
