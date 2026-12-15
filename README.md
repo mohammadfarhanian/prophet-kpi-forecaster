@@ -108,6 +108,25 @@ Each series must lie on its configured timestamp grid, anchored at its first
 normalized timestamp. Off-grid observations are rejected instead of silently
 removed; upstream aggregation must use an explicit KPI-appropriate policy.
 
+`minimum_history` counts usable rows **after** preparation, as in the original
+pipeline. `minimum_observed_history` (default `2`) counts distinct timestamps
+with a finite numeric value after duplicate aggregation, before imputation.
+`minimum_coverage` (default `0.0`) is the minimum ratio of these observed
+timestamps to the full regular grid between the first and last input timestamp.
+For example, set it to `0.8` to require at least 80% observed coverage.
+Rejected series are logged; if none remain, the pipeline fails. The preparation
+log reports observed, grid, prepared and imputed counts and coverage. Duplicate
+observations at the same timestamp continue to be aggregated using their mean;
+this is not necessarily the right policy for every KPI.
+
+Naive timestamps are interpreted as UTC. Timezone-aware timestamps are converted
+to UTC, then timezone information is removed for Prophet. Prefer unambiguous ISO
+8601 inputs; local daylight-saving calendars require explicit upstream handling.
+Invalid timestamps are dropped with a warning and non-finite numeric values are
+treated as missing. Empty datasets, duplicate input column names, missing or blank
+series identifiers, unknown configuration fields and forecast-output name
+conflicts are rejected.
+
 `workers: 0` uses the available CPU count. Set it to `1` when debugging.
 
 The supported fill methods are:
