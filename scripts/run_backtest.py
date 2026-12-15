@@ -18,6 +18,7 @@ def main():
     parser.add_argument("--step", type=int, default=24)
     parser.add_argument("--max-folds", type=int)
     parser.add_argument("--mase-lag", type=int)
+    parser.add_argument("--seed", type=int, help="Override forecast random_seed")
     parser.add_argument(
         "--comparable-units",
         action="store_true",
@@ -25,6 +26,10 @@ def main():
     )
     args = parser.parse_args()
     cfg = ForecastConfig.from_json(args.config)
+    if args.seed is not None:
+        cfg = ForecastConfig.model_validate(
+            {**cfg.model_dump(), "random_seed": args.seed}
+        )
     options = BacktestConfig(
         args.initial_history, args.step, args.max_folds, args.mase_lag
     )

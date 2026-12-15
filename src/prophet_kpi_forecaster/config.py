@@ -22,6 +22,7 @@ class ForecastConfig(BaseModel):
     horizon: int = Field(default=24, ge=1)
     interval_width: float = Field(default=0.95, gt=0, lt=1)
     uncertainty_samples: int = Field(default=500, ge=0)
+    random_seed: int | None = Field(default=None, ge=0, le=2**32 - 1)
     minimum_history: int = Field(default=48, ge=2)
     minimum_observed_history: int = Field(default=2, ge=2)
     minimum_coverage: float = Field(default=0.0, ge=0, le=1)

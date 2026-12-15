@@ -183,5 +183,20 @@ metrics average series metrics. For overlapping horizons, a target predicted at
 multiple origins counts once per forecast. Raw-unit aggregate errors and interval
 width are suppressed unless `--comparable-units` is explicitly supplied. The
 example uses the same KPI units for both series. These synthetic evaluations do
-not establish performance on real operational data. Interval sampling remains
-stochastic until a reproducibility policy is verified.
+not establish performance on real operational data. Interval sampling is stochastic by default. Set `random_seed` in the forecast
+configuration, or pass `--seed 42` to `scripts/run_backtest.py` for seeded
+experiments. Stable per-series/per-training-endpoint seeds are derived with
+SHA-256, passed to Stan fitting and used to temporarily seed NumPy during
+fitting and uncertainty prediction. The previous NumPy RNG state is restored.
+The seeded path is intended for sequential calls or separate process workers,
+not concurrent threads in one process. Exact repeatability must be verified
+within the selected environment; it is not guaranteed across versions or OSes.
+
+A separate fixed synthetic characterization scenario can be generated with
+`python scripts/generate_challenge_data.py output/challenge.csv`. It uses seed
+20261215, four 42-day hourly series (seasonal, trend, level shift, noisy gaps),
+with a level shift after day 28 and missing observations in the noisy series.
+The predefined evaluation uses 21 days of initial history, 24-hour horizons,
+24-hour steps and forecast seed 42. Do not tune against this scenario and then
+claim it is an independent test. Common-target exclusions are explicitly
+reported; results do not measure performance on missing ground truth.
