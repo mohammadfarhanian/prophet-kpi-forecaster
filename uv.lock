@@ -726,6 +726,8 @@ dependencies = [
 
 [package.optional-dependencies]
 dev = [
+    { name = "matplotlib", version = "3.10.9", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "matplotlib", version = "3.11.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "pytest" },
     { name = "ruff" },
 ]
@@ -736,6 +738,7 @@ parquet = [
 
 [package.metadata]
 requires-dist = [
+    { name = "matplotlib", marker = "extra == 'dev'", specifier = ">=3.8,<4" },
     { name = "numpy", specifier = ">=1.26,<3.0" },
     { name = "pandas", specifier = ">=2.1,<3.0" },
     { name = "prophet", specifier = ">=1.1.5,<2.0" },
